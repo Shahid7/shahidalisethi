@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shahid Ali Sethi — AI App Builder</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:#0b1220;background:#ffffff;overflow-x:hidden;position:relative}
+
+    /* Animated mesh gradient background - subtle on white */
+    .mesh-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;background:linear-gradient(125deg,#fafafa 0%,#f0f9ff 25%,#fdf4ff 50%,#f0fdf4 75%,#fafafa 100%);background-size:400% 400%;animation:meshShift 25s ease infinite}
+    @keyframes meshShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+    /* Particle canvas */
+    #particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;opacity:0.25}
+
+    /* Liquid gradient orbs - lighter colors */
+    .liquid-orb{position:fixed;border-radius:50%;filter:blur(120px);opacity:0.15;mix-blend-mode:multiply;animation:liquidFloat 30s ease-in-out infinite;z-index:-1}
+    .orb1{width:600px;height:600px;background:radial-gradient(circle,#a0e7ff 0%,#d0f0ff 50%,transparent 70%);top:-200px;left:-200px;animation-delay:0s}
+    .orb2{width:500px;height:500px;background:radial-gradient(circle,#e0b3ff 0%,#f0d9ff 50%,transparent 70%);bottom:-150px;right:-150px;animation-delay:10s}
+    .orb3{width:450px;height:450px;background:radial-gradient(circle,#b3ffcc 0%,#d9ffeb 50%,transparent 70%);top:40%;right:10%;animation-delay:20s}
+    @keyframes liquidFloat{0%,100%{transform:translate(0,0) scale(1) rotate(0deg)}25%{transform:translate(100px,-100px) scale(1.15) rotate(90deg)}50%{transform:translate(-80px,80px) scale(0.9) rotate(180deg)}75%{transform:translate(120px,60px) scale(1.05) rotate(270deg)}}
+
+    /* Header with full opacity white */
+    header{height: 80px; opacity: 0.90; position:sticky;top:0;z-index:1100;display:flex;justify-content:space-between;align-items:center;padding:20px 6%;background:#ffffff;border-bottom:1px solid rgba(0,0,0,0.06);transition:all .3s ease}
+    header.scrolled{box-shadow:0 4px 24px rgba(0,0,0,0.06)}
+
+    .logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.2rem;color:#0b1220;position:relative}
+    .logo::before{content:'';position:absolute;left:-8px;top:-8px;right:-8px;bottom:-8px;background:linear-gradient(45deg,transparent,rgba(0,212,255,0.08),transparent);border-radius:12px;opacity:0;transition:opacity .3s}
+    .logo:hover::before{opacity:1}
+
+    /* Hypnotic status indicator */
+    .status-dot{position:relative;width:28px;height:28px;display:inline-block}
+    .status-dot .ring{position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(0,200,150,0.5),transparent,rgba(0,180,255,0.5),transparent);animation:ringRotate 4s linear infinite,ringPulse 2.6s ease-in-out infinite}
+    @keyframes ringRotate{100%{transform:rotate(360deg)}}
+    @keyframes ringPulse{0%,100%{opacity:0.4;transform:scale(0.9)}50%{opacity:0.7;transform:scale(1.15)}}
+
+    .status-dot .inner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#00d97e,#00b4d8);box-shadow:0 0 20px rgba(0,217,126,0.5),0 0 40px rgba(0,180,216,0.25),inset 0 2px 8px rgba(255,255,255,0.5);animation:innerGlow 1.8s ease-in-out infinite}
+    @keyframes innerGlow{0%,100%{filter:brightness(1.2) saturate(1.5)}50%{filter:brightness(1.6) saturate(2)}}
+
+    /* Triple orbit system */
+    .status-dot .orbit-system{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60px;height:60px;pointer-events:none}
+    .orbit{position:absolute;left:50%;top:50%;border-radius:50%;border:1px solid rgba(0,200,180,0.2);animation:orbitSpin linear infinite}
+    /* .orbit1{width:100%;height:100%;animation-duration:3s} */
+    /* .orbit2{width:80%;height:80%;animation-duration:4.5s;animation-direction:reverse} */
+    /* .orbit3{width:60%;height:60%;animation-duration:6s} */
+    @keyframes orbitSpin{100%{transform:translate(-50%,-50%) rotate(360deg)}}
+
+    /* .orbit .dot{position:absolute;width:5px;height:5px;border-radius:50%;box-shadow:0 0 12px currentColor,0 0 24px currentColor}
+    .orbit1 .dot{background:#00d97e;top:0;left:50%;transform:translateX(-50%)}
+    .orbit2 .dot{background:#00b4d8;top:50%;right:0;transform:translateY(-50%)}
+    .orbit3 .dot{background:#a855f7;bottom:0;left:50%;transform:translateX(-50%)} */
+
+    .status-label{font-size:.82rem;color:#00a868;background:rgba(0,217,126,0.08);padding:6px 12px;border-radius:999px;border:1px solid rgba(0,217,126,0.2);margin-left:8px;opacity:0;transform:translateX(-10px);transition:all .35s cubic-bezier(0.34,1.56,0.64,1)}
+    .logo:hover .status-label{opacity:1;transform:translateX(0)}
+
+    nav{display:flex;gap:28px}
+    nav a{color:#374151;text-decoration:none;font-weight:700;font-size:0.95rem;position:relative;padding:8px 4px;transition:color .3s}
+    nav a::before{content:'';position:absolute;left:0;bottom:0;height:2px;width:0;background:linear-gradient(90deg,#00d97e,#00b4d8);transition:width .4s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 0 8px rgba(0,217,126,0.5)}
+    nav a:hover{color:#0b1220}
+    nav a:hover::before{width:100%}
+
+    /* Hero with 3D perspective */
+    .hero{padding:10rem 6% 7rem;text-align:center;background:transparent;opacity:0;transform:translateY(50px) scale(0.95);transition:all 1.2s cubic-bezier(0.16,1,0.3,1);perspective:1000px}
+    .hero.visible{opacity:1;transform:translateY(0) scale(1)}
+
+    .hero-content{transform-style:preserve-3d}
+    .hero h1{font-size:4rem;line-height:2;letter-spacing:-0.02em;font-weight:900;background:linear-gradient(135deg,#0b1220 0%,#00d97e 30%,#00b4d8 60%,#a855f7 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradientFlow 8s ease infinite;filter:drop-shadow(0 2px 20px rgba(0,180,216,0.15));transform:translateZ(20px)}
+    @keyframes gradientFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+    .hero p{color:#4b5563;max-width:720px;margin:1.5rem auto;font-size:1.15rem;line-height:1.7;transform:translateZ(10px)}
+
+    /* Futuristic hire button */
+    .hire-btn{margin-top:2.5rem;padding:1rem 2.5rem;border-radius:999px;border:2px solid transparent;background:linear-gradient(#ffffff,#ffffff) padding-box,linear-gradient(90deg,#00d97e,#00b4d8,#a855f7) border-box;font-weight:800;font-size:1.05rem;cursor:pointer;color:#0b1220;position:relative;overflow:hidden;transition:all .3s ease;text-transform:uppercase;letter-spacing:1.5px}
+    .hire-btn::before{content:'';position:absolute;top:50%;left:50%;width:0;height:0;border-radius:50%;background:radial-gradient(circle,rgba(0,217,126,0.15),transparent 70%);transform:translate(-50%,-50%);transition:width .6s,height .6s}
+    .hire-btn:hover::before{width:300px;height:300px}
+    .hire-btn:hover{transform:translateY(-4px) scale(1.05);box-shadow:0 20px 60px rgba(0,217,126,0.2),0 0 80px rgba(0,180,216,0.15)}
+    .hire-btn::after{content:'→';margin-left:12px;display:inline-block;transition:transform .3s}
+    .hire-btn:hover::after{transform:translateX(8px)}
+
+    /* Sections with stagger animation */
+    section{padding:6rem 6%;opacity:0;transform:translateY(60px);transition:all 1s cubic-bezier(0.16,1,0.3,1)}
+    section.visible{opacity:1;transform:translateY(0)}
+    section h2{text-align:center;font-size:2.8rem;margin-bottom:3rem;background:linear-gradient(135deg,#0b1220,#00d97e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:900}
+
+    /* 3D Project cards */
+    .projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2rem;perspective:2000px}
+    
+    .project{background:#ffffff;border-radius:24px;overflow:hidden;border:1px solid rgba(0,0,0,0.08);box-shadow:0 4px 20px rgba(0,0,0,0.04);transition:all .5s cubic-bezier(0.34,1.56,0.64,1);transform-style:preserve-3d;position:relative}
+    
+    .project::before{content:'';position:absolute;inset:0;border-radius:24px;padding:2px;background:linear-gradient(135deg,rgba(0,217,126,0.4),rgba(0,180,216,0.4),rgba(168,85,247,0.4));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .5s}
+    
+    .project:hover{transform:translateY(-15px) rotateX(5deg) scale(1.03);box-shadow:0 30px 80px rgba(0,180,216,0.12),0 0 100px rgba(0,217,126,0.08)}
+    .project:hover::before{opacity:1}
+    
+    .project img{width:100%;height:240px;object-fit:cover;transition:transform .6s ease;filter:brightness(0.95) saturate(1.1)}
+    .project:hover img{transform:scale(1.1) translateZ(20px);filter:brightness(1) saturate(1.3)}
+    
+    .project-content{padding:1.8rem;position:relative;z-index:1;background:#ffffff}
+    .project-content h3{margin-bottom:.8rem;font-size:1.4rem;color:#0b1220;font-weight:800}
+    .project-content p{color:#6b7280;font-size:1rem;line-height:1.6}
+
+    /* Magnetic floating hire button */
+    .float-hire{position:fixed;right:30px;bottom:30px;z-index:1200;display:inline-flex;align-items:center;gap:14px;padding:16px 24px;border-radius:999px;text-decoration:none;font-weight:900;color:#ffffff;outline:none;background:linear-gradient(135deg,#00d97e,#00b4d8);box-shadow:0 15px 50px rgba(0,217,126,0.3),0 0 60px rgba(0,180,216,0.15);transition:all .3s cubic-bezier(0.34,1.56,0.64,1);letter-spacing:1px;text-transform:uppercase;font-size:0.95rem}
+    .float-hire:hover{transform:translateY(-6px) scale(1.08) rotate(-2deg);box-shadow:0 25px 80px rgba(0,217,126,0.4),0 0 100px rgba(0,180,216,0.2)}
+    
+    .float-hire .ping{width:12px;height:12px;border-radius:50%;background:#ffffff;position:relative;box-shadow:0 0 0 0 rgba(255,255,255,0.7)}
+    .float-hire .ping::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:rgba(255,255,255,0.3);animation:pingExpand 2s ease-out infinite}
+    @keyframes pingExpand{0%{transform:scale(1);opacity:1}100%{transform:scale(2.5);opacity:0}}
+
+    /* Contact section styling */
+    #contact{background:rgba(249,250,251,0.6);border-radius:32px;margin:0 auto;max-width:900px;border:1px solid rgba(0,0,0,0.08);backdrop-filter:blur(30px)}
+    #contact h2{color:#0b1220}
+    #contact p{color:#4b5563;margin-bottom:2rem; text-align: center; font-size:1.1rem}
+
+    form{max-width:500px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+    input,textarea{padding:16px 20px;border-radius:16px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;color:#0b1220;font-size:1rem;transition:all .3s}
+    input:focus,textarea:focus{outline:none;border-color:rgba(0,180,216,0.5);background:#ffffff;box-shadow:0 0 20px rgba(0,180,216,0.1)}
+    input::placeholder,textarea::placeholder{color:#9ca3af}
+
+    /* Companies slider section */
+    .companies-slider{position:relative;width:100%;overflow:hidden;padding:2rem 0}
+    .companies-slider::before,.companies-slider::after{content:'';position:absolute;top:0;width:200px;height:100%;z-index:2;pointer-events:none}
+    .companies-slider::before{left:0;background:linear-gradient(to right,#ffffff,transparent)}
+    .companies-slider::after{right:0;background:linear-gradient(to left,#ffffff,transparent)}
+    
+    .companies-track{display:flex;gap:6rem;animation:slideCompanies 25s linear infinite;will-change:transform}
+    .companies-track:hover{animation-play-state:paused}
+    
+    @keyframes slideCompanies{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    
+    .company-name{font-size:3.5rem;font-weight:900;color:#d1d5db;white-space:nowrap;letter-spacing:-0.02em;transition:all .3s ease;position:relative;flex-shrink:0}
+    .company-name::after{content:'';position:absolute;bottom:-8px;left:0;width:0;height:3px;background:linear-gradient(90deg,#00d97e,#00b4d8);transition:width .4s ease;opacity:0}
+    .company-name:hover{color:#9ca3af;transform:scale(1.05);filter:drop-shadow(0 4px 12px rgba(0,180,216,0.15))}
+    .company-name:hover::after{width:100%;opacity:1}
+
+    /* Footer */
+    footer{padding:4rem 6%;text-align:center;color:#6b7280;border-top:1px solid rgba(0,0,0,0.06)}
+
+    /* Canvas particles */
+    canvas{display:block}
+
+    /* Responsive */
+    @media(max-width:768px){
+      .hero h1{font-size:2.5rem}
+      .logo{font-size:1rem}
+      .status-label{display:none}
+      nav{gap:16px}
+      nav a{font-size:0.85rem}
+      .projects{grid-template-columns:1fr}
+      .float-hire{right:20px;bottom:20px;padding:14px 20px;font-size:0.85rem}
+      .company-name{font-size:2rem}
+      .companies-track{gap:3rem}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated backgrounds -->
+  <div class="mesh-bg"></div>
+  <canvas id="particles"></canvas>
+  <div class="liquid-orb orb1"></div>
+  <div class="liquid-orb orb2"></div>
+  <div class="liquid-orb orb3"></div>
+
+  <header id="site-header">
+    <div class="logo">
+       <img src="shahid logo.png" width="13%" height="13%" alt="">
+      <span class="status-dot" aria-hidden="true">
+        <span class="ring"></span>
+        <span class="inner"></span>
+        <span class="orbit-system">
+          <span class="orbit orbit1"><span class="dot"></span></span>
+          <span class="orbit orbit2"><span class="dot"></span></span>
+          <span class="orbit orbit3"><span class="dot"></span></span>
+        </span>
+      </span>
+      <span class="status-label">Available — let's build</span>
+    </div>
+
+    <nav>
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Turning Ideas into AI‑Powered Apps</h1>
+        <p>I build fast, functional, and affordable custom apps using AI and no‑code tools like Bubble.io — helping creators and founders ship working products quickly.</p>
+        <button class="hire-btn" id="hero-hire">Hire Me</button>
+      </div>
+    </section>
+
+    <section id="projects">
+      <h2>Recent Projects</h2>
+      <div class="projects">
+        <article class="project">
+          <img src="Loyalink.png" alt="Receipt generator" onerror="this.style.background='linear-gradient(135deg,rgba(0,217,126,0.1),rgba(0,180,216,0.1))';this.src=''">
+          <div class="project-content">
+            <h3>Loyalink</h3>
+            <p>Branded digital receipts, loyalty tags and WhatsApp delivery.</p>
+          </div>
+        </article>
+        <article class="project">
+          <img src="tasktacular.png" onerror="this.style.background='linear-gradient(135deg,rgba(0,217,126,0.1),rgba(0,180,216,0.1))';this.src=''">
+          <div class="project-content">
+            <h3>Smart Task Manager</h3>
+            <p>Minimalist task lists + automated email reminders.</p>
+          </div>
+        </article>
+        <article class="project">
+          <img src="Projectly.png" alt="Project tracker" onerror="this.style.background='linear-gradient(135deg,rgba(0,217,126,0.1),rgba(0,180,216,0.1))';this.src=''">
+          <div class="project-content">
+            <h3>Project Tracker</h3>
+            <p>Airtable-connected dashboard for live team insights.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Companies Section -->
+    <section id="companies" style="padding:4rem 6%;background:linear-gradient(180deg,#ffffff,#f9fafb);overflow:hidden">
+      <h2 style="text-align:center;font-size:2.8rem;margin-bottom:4rem;background:linear-gradient(135deg,#0b1220,#00d97e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:900">Companies I've Worked With</h2>
+      
+      <div class="companies-slider">
+        <div class="companies-track">
+          <div class="company-name">Teknords</div>
+          <div class="company-name">Smartlog Corp</div>
+          <div class="company-name">WeLoveNoCode</div>
+          <div class="company-name">Teknords</div>
+          <div class="company-name">Smartlog Corp</div>
+          <div class="company-name">WeLoveNoCode</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" style="text-align:center">
+      <h2>About Me</h2>
+      <p style="max-width:720px;margin:1rem auto;color:#4b5563;font-size:1.1rem;line-height:1.8">I combine AI tools, no-code platforms, and practical automation to build useful digital products — MVPs, internal tools, and growth-focused automations. I value working solutions, speed, and clarity.</p>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <p>Tell me about your idea — I'll respond with a clear plan and a fixed price.</p>
+      <form action="FORM_ACTION" method="POST">
+        <input name="name" placeholder="Your name" required>
+        <input type="email" name="email" placeholder="Email" required>
+        <textarea name="message" placeholder="Project details" rows="5" required></textarea>
+        <button type="submit" class="hire-btn">Send Message</button>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- Floating hire button -->
+  <a href="#contact" id="float-hire" class="float-hire" aria-label="Hire me">
+    <span class="ping" aria-hidden="true"></span>
+    Hire Me
+  </a>
+
+  <footer>
+    <p>© 2025 Shahid Ali Sethi •</p>
+  </footer>
+
+  <script>
+    // Particle canvas animation - darker particles for white bg
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const particleCount = 80;
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.5;
+        this.vy = (Math.random() - 0.5) * 0.5;
+        this.radius = Math.random() * 2 + 0.5;
+        this.opacity = Math.random() * 0.4 + 0.2;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0, 180, 216, ${this.opacity})`;
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < particleCount; i++) {
+      particles.push(new Particle());
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(particle => {
+        particle.update();
+        particle.draw();
+      });
+
+      // Connect nearby particles
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          if (distance < 150) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(0, 180, 216, ${0.15 * (1 - distance / 150)})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // Header scroll effect
+    const header = document.getElementById('site-header');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Reveal sections with stagger
+    const sections = document.querySelectorAll('section');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e, index) => {
+        if(e.isIntersecting){
+          setTimeout(() => {
+            e.target.classList.add('visible');
+          }, index * 100);
+        }
+      });
+    }, {threshold: 0.15});
+    sections.forEach(s => io.observe(s));
+
+    // Smooth scroll for buttons
+    const floatBtn = document.getElementById('float-hire');
+    const contactEl = document.getElementById('contact');
+    
+    floatBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      contactEl.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+
+    document.getElementById('hero-hire').addEventListener('click', ()=>{
+      contactEl.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+
+    // Magnetic effect for floating button
+    floatBtn.addEventListener('mousemove', (e) => {
+      const rect = floatBtn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      floatBtn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px) scale(1.08)`;
+    });
+
+    floatBtn.addEventListener('mouseleave', () => {
+      floatBtn.style.transform = '';
+    });
+
+    // Parallax effect for hero on scroll
+    window.addEventListener('scroll', () => {
+      const hero = document.querySelector('.hero-content');
+      const scrolled = window.pageYOffset;
+      if (hero && scrolled < 800) {
+        hero.style.transform = `translateY(${scrolled * 0.3}px) scale(${1 - scrolled * 0.0001})`;
+        hero.style.opacity = 1 - scrolled * 0.0015;
+      }
+    });
+  </script>
+</body>
+</html>
